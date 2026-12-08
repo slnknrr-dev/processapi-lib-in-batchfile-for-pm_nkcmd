@@ -1,4 +1,5 @@
 @if (@X)==(@Y) @end /* process: processes: list, kill, wait, priority. nkcmd package, JScript build, ABI 1..1
+@rem nkcmd-features: list self kill wait priority
 @if not defined NKCMD_VER (@echo process - part of nkcmd. Install it with: nkcmd pm add process>&2&@echo.>&2&@"%WinDir%\System32\cscript.exe" //nologo //E:JScript "%~f0" process --help 1>&2&@"%WinDir%\System32\cmd.exe" /D /C exit /b -1&@goto :eof)
 @set /a ".process.bad=((NKCMD_VER-1)|(1-NKCMD_VER))>>31"
 @if not "%.process.bad%" == "0" (@set ".process.bad="&@echo process: needs nkcmd ABI 1, this nkcmd has ABI %NKCMD_VER%>&2&@"%WinDir%\System32\cmd.exe" /D /C exit /b -5&@goto :eof)
@@ -42,8 +43,10 @@ for (var i = 0; i < a.length; i++) {
 }
 if (rest.length == 1 && rest[0].toLowerCase() == "self") {
   // a child of this script tells its own pid's parent: cscript; the parent of cscript is the cmd.exe running nkcmd
-  var x = new ActiveXObject("WScript.Shell").Exec('"' + new ActiveXObject("WScript.Shell").ExpandEnvironmentStrings("%WinDir%") + '\\System32\\cmd.exe" /d /c rem');
+  // the child waits on its standard input ("more") until it is closed, so WMI still sees it
+  var x = new ActiveXObject("WScript.Shell").Exec('"' + new ActiveXObject("WScript.Shell").ExpandEnvironmentStrings("%WinDir%") + '\\System32\\cmd.exe" /d /c more');
   var child = byPid(x.ProcessID), me = child ? byPid(child.ParentProcessId) : null, caller = me ? byPid(me.ParentProcessId) : null;
+  x.StdIn.Close();
   if (!caller) fail("cannot find the calling process");
   say(caller.ProcessId + " " + caller.Name);
   WScript.Quit(caller.ProcessId);

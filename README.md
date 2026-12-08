@@ -6,10 +6,10 @@
 | name | process |
 | version | 0.1.0 |
 | category | system |
-| builds | js |
+| builds | js ps |
 | abi | 1 |
 
-Lists processes with their pids, kills them, waits until they end, changes their priority, and finds the pid of the batch file's own `cmd.exe`, which batch cannot easily do on its own. A package for [nkcmd](https://github.com/slnknrr-dev/nkcmd-cli-in-batchfile), the command set for Windows in one batch file: it does nothing on its own, run it through `nkcmd`. Build: JScript.
+Lists processes with their pids, kills them, waits until they end, changes their priority, and finds the pid of the batch file's own `cmd.exe`, which batch cannot easily do on its own. A package for [nkcmd](https://github.com/slnknrr-dev/nkcmd-cli-in-batchfile), the command set for Windows in one batch file: it does nothing on its own, run it through `nkcmd`. Builds: JScript, PowerShell. nkcmd runs the build with more features first (`nkcmd pm ls` shows them); a command that build lacks goes to the other one, and `NKCMD_HOST=js` or `NKCMD_HOST=ps` puts that build first.
 
 ## Install
 
@@ -40,7 +40,7 @@ set "mypid=%errorlevel%"
 
 The data comes from WMI (`Win32_Process`). Killing or changing the priority of another user's process needs an elevated prompt (`FAIL ... ACCESS_DENIED`).
 
-From another batch file, call it with `call nkcmd process ...`. `for /f` reads the output but loses the errorlevel; read the errorlevel from a direct `call`. An errorlevel below zero is an error of nkcmd or of the call: -1 bad arguments, -5 not supported by this build or this Windows.
+From another batch file, call it with `call nkcmd process ...`. `for /f` reads the output but loses the errorlevel; read the errorlevel from a direct `call`. An errorlevel below zero is an error of nkcmd or of the call: -1 bad arguments, -5 not supported by this Windows.
 
 ## Build and test
 
